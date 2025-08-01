@@ -1,81 +1,77 @@
-<!DOCTYPE html>
-<html lang="fa">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>cartonhub</title>
+#include <iostream>
+#ifdef _WIN32
+  #include <winsock2.h>
+  #pragma comment(lib, "ws2_32.lib")
+  typedef int socklen_t;
+#else
+  #include <sys/types.h>
+  #include <sys/socket.h>
+  #include <netinet/in.h>
+  #include <unistd.h>
+#endif
 
-  <!-- فونت لاتین و فارسی برای فینگلیش -->
-  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;700&display=swap" rel="stylesheet">
+const char* http_response =
+"HTTP/1.1 200 OK\r\n"
+"Content-Type: text/html; charset=UTF-8\r\n\r\n"
+"<!DOCTYPE html>"
+"<html lang=\"fa\">"
+"<head><meta charset=\"UTF-8\"><title>cartonhub</title></head>"
+"<body style=\"background-color:#000; color:#fff; font-family:sans-serif;\">"
+"<h1>سلام! این سایت cartonhub ساخته شده با C++</h1>"
+"<p>نمونه ساده وب‌سرور</p>"
+"</body></html>";
 
-  <style>
-    body {
-      margin: 0;
-      font-family: 'Poppins', sans-serif;
-      background-color: #000;
-      color: #fff;
-      direction: rtl;
+int main() {
+#ifdef _WIN32
+    WSADATA wsaData;
+    WSAStartup(MAKEWORD(2,2), &wsaData);
+#endif
+
+    int server_fd = socket(AF_INET, SOCK_STREAM, 0);
+    if (server_fd == -1) {
+        std::cerr << "خطا در ایجاد سوکت\n";
+        return 1;
     }
 
-    header {
-      background-color: #1c1c1c;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 10px 20px;
-      border-bottom: 2px solid #ff9900;
+    sockaddr_in addr;
+    addr.sin_family = AF_INET;
+    addr.sin_port = htons(8080);
+    addr.sin_addr.s_addr = INADDR_ANY;
+
+    if (bind(server_fd, (sockaddr*)&addr, sizeof(addr)) < 0) {
+        std::cerr << "خطا در bind کردن\n";
+        return 1;
     }
 
-    .logo {
-      font-size: 26px;
-      font-weight: bold;
-      display: flex;
-      align-items: center;
+    if (listen(server_fd, 10) < 0) {
+        std::cerr << "خطا در listen\n";
+        return 1;
     }
 
-    .logo .brand-part1 {
-      color: #fff;
+    std::cout << "سرور روی پورت 8080 اجرا شد. مرورگر رو باز کن و به http://localhost:8080 برو\n";
+
+    while (true) {
+        sockaddr_in client_addr;
+        socklen_t client_len = sizeof(client_addr);
+        int client_fd = accept(server_fd, (sockaddr*)&client_addr, &client_len);
+        if (client_fd < 0) {
+            std::cerr << "خطا در accept\n";
+            continue;
+        }
+
+        send(client_fd, http_response, strlen(http_response), 0);
+#ifdef _WIN32
+        closesocket(client_fd);
+#else
+        close(client_fd);
+#endif
     }
 
-    .logo .brand-part2 {
-      background-color: #ff9900;
-      color: #000;
-      padding: 2px 6px;
-      border-radius: 4px;
-      margin-right: 4px;
-    }
-
-    nav ul {
-      display: flex;
-      list-style: none;
-      gap: 15px;
-    }
-
-    nav ul li {
-      cursor: pointer;
-      color: #ccc;
-      transition: color 0.3s;
-    }
-
-    nav ul li:hover {
-      color: #ff9900;
-    }
-
-    .search-box input {
-      padding: 6px 10px;
-      border-radius: 4px;
-      border: none;
-      outline: none;
-      background-color: #333;
-      color: white;
-    }
-
-    main {
-      padding: 20px;
-    }
-
-    .category h2 {
-      color: #ff9900;
+#ifdef _WIN32
+    WSACleanup();
+#endif
+    return 0;
+}      color: #ff9900;
       margin-bottom: 10px;
       font-weight: 700;
     }
@@ -144,24 +140,4 @@
       <h2>Suggested Cartoons</h2>
       <div class="cards">
         <div class="card">
-          <img src="https://upload.wikimedia.org/wikipedia/en/3/3b/SpongeBob_SquarePants_character.svg" alt="SpongeBob">
-          <div class="title">SpongeBob</div>
-        </div>
-        <div class="card">
-          <img src="https://upload.wikimedia.org/wikipedia/en/7/7a/Tom_and_Jerry_Logo.svg" alt="Tom and Jerry">
-          <div class="title">Tom & Jerry</div>
-        </div>
-        <div class="card">
-          <img src="https://upload.wikimedia.org/wikipedia/en/d/d4/Mickey_Mouse.png" alt="Mickey Mouse">
-          <div class="title">Mickey Mouse</div>
-        </div>
-      </div>
-    </section>
-  </main>
-
-  <footer>
-    © 2025 cartonhub - just for fun.
-  </footer>
-
-</body>
-</html>
+          <img src="https
